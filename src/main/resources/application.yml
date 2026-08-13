@@ -1,0 +1,39 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: free-qipaishi-server
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/free_qipaishi?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: root
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 20MB
+  jackson:
+    time-zone: GMT+8
+    date-format: yyyy-MM-dd HH:mm:ss
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    banner: false
+
+qipaishi:
+  jwt:
+    secret: qipaishi-server-jwt-secret-key-please-change-me-2026
+    expire-hours: 720
+  wechat:
+    mock: true
+    appid: your-appid
+    secret: your-secret
+  upload-dir: D:/projects/free_qipaishi_server/upload
+
+logging:
+  level:
+    com.qipaishi: info
