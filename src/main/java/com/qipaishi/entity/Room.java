@@ -34,6 +34,11 @@ public class Room {
     private Integer txStartHour;
     private Integer status;
     private Integer sortId;
+    private Boolean jumpClear;
+    private Boolean reserve;
+    private String banTimeStart;
+    private String banTimeEnd;
+    private String yunlabaSound;
     @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createTime;
     @TableField(fill = FieldFill.INSERT_UPDATE)

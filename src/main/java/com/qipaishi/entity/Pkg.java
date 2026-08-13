@@ -25,6 +25,14 @@ public class Pkg {
     private Integer roomType;
     private Boolean balanceBuy;
     private Integer status;
+    private Boolean enable;
+    private Integer expireDay;
+    private Integer maxNum;
+    private String mtId;
+    private String dyId;
+    private String ksId;
+    private String enableRoom;
+    private Boolean enableHoliday;
     private Integer sortId;
     @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createTime;

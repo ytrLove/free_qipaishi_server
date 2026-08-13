@@ -1,6 +1,5 @@
 package com.qipaishi.dto;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -31,9 +30,15 @@ public class RoomDTO {
     private Integer clearTime;
     private Integer status;
     private Integer sortId;
-    @JsonFormat(pattern = "yyyy/MM/dd HH:mm")
+    private Boolean jumpClear;
+    private Boolean reserve;
+    private String banTimeStart;
+    private String banTimeEnd;
+    private String yunlabaSound;
+    private Integer kongtiaoCount;
+    private Boolean clearOpenDoor;
+    private Boolean lockData;
     private LocalDateTime startTime;
-    @JsonFormat(pattern = "yyyy/MM/dd HH:mm")
     private LocalDateTime endTime;
     private List<OrderTimeItem> orderTimeList;
     private List<TimeSlotItem> timeSlot;

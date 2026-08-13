@@ -1,6 +1,5 @@
 package com.qipaishi.dto;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -17,7 +16,6 @@ public class CardDTO {
     private List<Integer> enableWeek;
     private List<Integer> enableTime;
     private Integer status;
-    @JsonFormat(pattern = "yyyy/MM/dd HH:mm")
     private LocalDateTime expireTime;
     private Long storeId;
 }

@@ -20,6 +20,7 @@ public class GroupPay {
     private String ticketNo;
     private String phone;
     private Integer hours;
+    private Integer platform;
     private Integer status;
     private LocalDateTime expireTime;
     @TableField(fill = FieldFill.INSERT)

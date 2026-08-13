@@ -26,6 +26,8 @@ public class Store {
     private String headImg;
     private String bannerImg;
     private String storeEnvImg;
+    private String qrCode;
+    private String notice;
     private Boolean simpleModel;
     private String wifiInfo;
     private String wifiPwd;
@@ -34,6 +36,20 @@ public class Store {
     private Integer txStartHour;
     private Boolean showTxPrice;
     private Integer status;
+    private LocalDateTime expireTime;
+    private String lockData;
+    private String btnImg;
+    private String qhImg;
+    private String tgImg;
+    private String czImg;
+    private String openImg;
+    private String wifiImg;
+    private String kfImg;
+    private String orderWebhook;
+    private Boolean clearOpen;
+    private Integer delayLight;
+    private Boolean orderDoorOpen;
+    private Boolean clearOpenDoor;
     @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createTime;
     @TableField(fill = FieldFill.INSERT_UPDATE)

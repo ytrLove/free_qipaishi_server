@@ -68,7 +68,7 @@ public class AuthInterceptor implements HandlerInterceptor {
         String token = auth.substring(7).trim();
 
         if (DEMO_TOKEN.equals(token)) {
-            UserContext.set(new LoginUser(1L, tenantId));
+            UserContext.set(new LoginUser(1L, tenantId, LoginUser.USER_TYPE_SUPER_ADMIN));
             return true;
         }
 
@@ -76,7 +76,11 @@ public class AuthInterceptor implements HandlerInterceptor {
             Claims claims = jwtUtil.parse(token);
             Long userId = Long.parseLong(claims.getSubject());
             Long tokenTenantId = claims.get("tenantId", Long.class);
-            UserContext.set(new LoginUser(userId, tokenTenantId == null ? tenantId : tokenTenantId));
+            Integer userType = claims.get("userType", Integer.class);
+            if (userType == null) {
+                userType = LoginUser.USER_TYPE_NORMAL;
+            }
+            UserContext.set(new LoginUser(userId, tokenTenantId == null ? tenantId : tokenTenantId, userType));
             return true;
         } catch (Exception e) {
             throw new UnauthorizedException("登录已过期，请重新登录");

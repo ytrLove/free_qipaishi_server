@@ -59,7 +59,8 @@ public class AuthService {
         LoginDTO dto = new LoginDTO();
         dto.setUserId(member.getId());
         dto.setId(member.getId());
-        dto.setAccessToken(jwtUtil.createToken(member.getId(), member.getTenantId()));
+        int userType = member.getUserType() == null ? 11 : member.getUserType();
+        dto.setAccessToken(jwtUtil.createToken(member.getId(), member.getTenantId(), userType));
         dto.setNickname(member.getNickname());
         dto.setAvatar(member.getAvatar());
         dto.setMobile(member.getMobile());

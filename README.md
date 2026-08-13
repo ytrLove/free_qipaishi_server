@@ -14,10 +14,9 @@
 ### 1. 初始化数据库
 
 ```bash
-mysql -uroot -p < sql/init.sql
+mysql -uroot -p < sql/init.sql      # 一期建库建表+演示数据
+mysql -uroot -p < sql/init_v2.sql   # 二期表变更+新表+演示数据
 ```
-
-库名 `free_qipaishi`，自带演示数据：1 个门店、6 个房间、充值档位、优惠券、套餐、包时卡、团购券。
 
 ### 2. 修改配置（如需）
 
@@ -56,6 +55,8 @@ mvn -DskipTests package && java -jar target/free-qipaishi-server-1.0.0.jar
 
 ## 已实现模块
 
+### 一期（核心）
+
 | 模块 | 路径 | 说明 |
 |---|---|---|
 | 认证 | `/member/auth` | 微信一键登录、账号密码登录、退出 |
@@ -66,26 +67,53 @@ mvn -DskipTests package && java -jar target/free-qipaishi-server-1.0.0.jar
 | 通用 | `/member/store/uploadImg` | 图片上传（multipart，file 字段） |
 | 模拟支付 | `/mock/pay/{orderNo}` | 模拟微信支付成功回调（订单转已支付 / 充值入账） |
 
+### 二期（管理端/商城/保洁/统计/组局）
+
+| 模块 | 路径 | 说明 |
+|---|---|---|
+| 门店管理 | `/member/store` | 门店/房间 CRUD、开门关电、空调/喇叭、锁密码、设备绑定、充值规则、语音文案、人脸黑白名单、会员黑名单、美团抖音授权 |
+| 员工管理 | `/member/manager` | 管理员/保洁员管理、验团购券、优惠券管理、订单管理（改单/转移/取消/退款/续费/代下单）、会员管理、保洁任务管理/结算、提现（1%手续费）、抖音退款审核 |
+| 保洁 | `/member/clear` | 任务大厅、接单/开始/开门/定位拍照完成、个人统计、结算账单 |
+| 统计 | `/member/chart` | 营业额/经营统计/收入/订单/人数/房间使用率/时长折线 + 收入充值明细 |
+| 组局 | `/member/game` | 发起/加入/退出/踢人（房主退出即解散） |
+| 商城 | `/product` | 分类、商品（多规格 SKU JSON）、购物车下单、模拟支付、上下架、订单管理 |
+| 其他 | `/member/pkg/admin` `/member/device` `/reserve` | 套餐管理、设备分页、预约退款规则 |
+
+## 权限模型（接口级鉴权）
+
+- `member.user_type`：11 普通 / 12 管理员 / 13 超管 / 14 保洁员
+- 超管管全部门店；管理员/保洁员仅可操作被分配的门店（store_admin / store_cleaner）
+- 无权限返回 `{code:403, msg:"无权限"}`，前端管理菜单按 userType 显隐
+- 演示账号：13700000001 超管（wx 一键登录）、13700000002 保洁员、13700000003 管理员（密码登录 123456）
+
+## 演示账号
+
+| 项 | 值 |
+|---|---|
+| 演示手机号 | 13700000001（超管） |
+| 密码（账号密码登录） | 123456 |
+| 微信一键登录 | 任意 phoneCode/loginCode（mock 模式均登录演示超管） |
+| 团购券码 | MT88888888（3小时）/ MT66666666（6小时） |
+| 演示余额 | 本金 100 元 |
+
 ## 模拟模式（默认开启）
 
-1. **微信支付**：`preOrder`/`lockWxOrder`/`preRechargeBalance` 返回模拟支付参数（`timeStamp/nonceStr/pkg/paySign`），真机 `wx.requestPayment` 会失败属正常，开发调试时调用 `POST /mock/pay/{orderNo}` 模拟支付成功。
-2. **微信登录**：`wechat.mock=true`，任意 phoneCode/loginCode 直接登录演示账号；接入真实微信需在 `application.yml` 关闭 mock 并实现 `WechatService` 中的真实接口。
+1. **微信支付**：`preOrder`/`lockWxOrder`/`preRechargeBalance`/`product/order/create` 返回模拟支付参数（`timeStamp/nonceStr/pkg/paySign`），真机 `wx.requestPayment` 会失败属正常，开发调试时调用 `POST /mock/pay/{orderNo}` 模拟支付成功（房间订单 QP 前缀 / 充值 CZ 前缀 / 商品订单 SP 前缀）。
+2. **微信登录**：`wechat.mock=true`，任意 phoneCode/loginCode 直接登录演示超管；接入真实微信需在 `application.yml` 关闭 mock 并实现 `WechatService` 中的真实接口。
 3. **硬件**：开门/空调/云喇叭走 `HardwareService` 接口，当前为 `MockHardwareService`（打印日志），接真实设备时新增实现类替换 Bean 即可。
+4. **三方能力**：人脸识别、美团/抖音团购授权、蓝牙锁初始化、设备均为 Mock 表+接口，可替换真实实现。
 
 ## 目录结构
 
 ```
 src/main/java/com/qipaishi/
 ├── QipaishiApplication.java
-├── common/      # 统一响应、异常、JWT、租户/用户上下文、金额/时间工具
-├── config/      # MyBatis-Plus(租户+分页)、自动填充、鉴权拦截器、静态资源
-├── controller/  # Auth/Index/Order/User/Card/Pkg/Store/MockPay
+├── common/      # 统一响应、异常、JWT、租户/用户上下文、金额/时间/JSON工具
+├── config/      # MyBatis-Plus(租户+分页)、自动填充、鉴权拦截器、Jackson时间解析
+├── controller/  # Auth/Index/Order/User/Card/Pkg/Store/StoreAdmin/Manager/Clear/Chart/Game/Product/PkgAdmin/Device/Reserve/MockPay
 ├── dto/ vo/     # 响应/请求对象
 ├── entity/ mapper/
 └── service/     # 业务 + hardware 硬件抽象
-sql/init.sql     # 建库建表 + 演示数据
+sql/init.sql     # 一期建库建表 + 演示数据
+sql/init_v2.sql  # 二期表变更 + 新表 + 演示数据
 ```
-
-## 二期规划（未实现）
-
-管理端 `/member/manager`、`/member/store` 后台管理、商城 `/product`、保洁 `/member/clear`、统计 `/member/chart`、组局 `/member/game`、预约规则 `/reserve`。

@@ -22,11 +22,12 @@ public class JwtUtil {
         this.expireMillis = expireHours * 3600_000L;
     }
 
-    public String createToken(Long userId, Long tenantId) {
+    public String createToken(Long userId, Long tenantId, Integer userType) {
         Date now = new Date();
         return Jwts.builder()
                 .subject(String.valueOf(userId))
                 .claim("tenantId", tenantId)
+                .claim("userType", userType)
                 .issuedAt(now)
                 .expiration(new Date(now.getTime() + expireMillis))
                 .signWith(key)
