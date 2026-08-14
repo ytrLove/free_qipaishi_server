@@ -98,10 +98,20 @@ mvn -DskipTests package && java -jar target/free-qipaishi-server-1.0.0.jar
 
 ## 模拟模式（默认开启）
 
-1. **微信支付**：`preOrder`/`lockWxOrder`/`preRechargeBalance`/`product/order/create` 返回模拟支付参数（`timeStamp/nonceStr/pkg/paySign`），真机 `wx.requestPayment` 会失败属正常，开发调试时调用 `POST /mock/pay/{orderNo}` 模拟支付成功（房间订单 QP 前缀 / 充值 CZ 前缀 / 商品订单 SP 前缀）。
-2. **微信登录**：`wechat.mock=true`，任意 phoneCode/loginCode 直接登录演示超管；接入真实微信需在 `application.yml` 关闭 mock 并实现 `WechatService` 中的真实接口。
+1. **微信支付**：`wechat.mock=true` 时全链路自动完成支付，无需真机支付：
+   - 房间订单：`lockWxOrder` 自动标记已支付并激活订单（微信/套餐类型），余额/团购/包时卡类型在 `save` 时结算；续费单自动延长原订单
+   - 充值：`preRechargeBalance` 自动入账（含赠送档位）
+   - 商品订单：`order/create` 直接生成已支付订单
+   - 关闭 mock 后（`wechat.mock=false`）恢复真实支付流程，由微信支付回调驱动，可用 `POST /mock/pay/{orderNo}` 手动模拟回调（房间订单 QP 前缀 / 充值 CZ 前缀 / 商品订单 SP 前缀）
+2. **微信登录**：`wechat.mock=true`，任意 phoneCode/loginCode 直接登录演示超管；未登录浏览时前端携带 guest token `test1`，后端将其视为演示超管（仅 mock 模式建议使用）
 3. **硬件**：开门/空调/云喇叭走 `HardwareService` 接口，当前为 `MockHardwareService`（打印日志），接真实设备时新增实现类替换 Bean 即可。
 4. **三方能力**：人脸识别、美团/抖音团购授权、蓝牙锁初始化、设备均为 Mock 表+接口，可替换真实实现。
+
+## 前后端联调
+
+1. 小程序 `app.js` 中 `baseUrl` 指向后端（开发机默认 `http://localhost:8080`，微信开发者工具已关闭域名校验 `urlCheck: false`）
+2. 真机预览需在微信公众平台配置 request 合法域名（https）或将后端部署到已备案域名
+3. 演示账号：13700000001（超管，一键登录直达）/ 13700000002（保洁员）/ 13700000003（管理员），密码均为 123456
 
 ## 目录结构
 

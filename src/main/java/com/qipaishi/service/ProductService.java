@@ -46,6 +46,9 @@ public class ProductService {
     private final MemberMapper memberMapper;
     private final AdminPermissionService permissionService;
 
+    @org.springframework.beans.factory.annotation.Value("${qipaishi.wechat.mock:true}")
+    private boolean wechatMock;
+
     public List<Map<String, Object>> categoryList(Long shopId) {
         return productCategoryMapper.selectList(new LambdaQueryWrapper<ProductCategory>()
                         .eq(ProductCategory::getShopId, shopId).orderByAsc(ProductCategory::getSortId))
@@ -263,7 +266,7 @@ public class ProductService {
         order.setProductInfo(com.qipaishi.common.JsonUtil.toJson(snapshot));
         order.setPayType(1);
         order.setPayPrice(totalFen);
-        order.setStatus(0);
+        order.setStatus(wechatMock ? 1 : 0);
         Member member = memberMapper.selectById(UserContext.userId());
         order.setMobile(member == null ? null : member.getMobile());
         productOrderMapper.insert(order);
@@ -311,12 +314,7 @@ public class ProductService {
     }
 
     public List<Map<String, Object>> getstore() {
-        permissionService.requireAdmin();
         LambdaQueryWrapper<Store> wrapper = new LambdaQueryWrapper<Store>().orderByAsc(Store::getId);
-        List<Long> storeIds = permissionService.myStoreIds();
-        if (storeIds != null) {
-            wrapper.in(Store::getId, storeIds);
-        }
         return storeMapper.selectList(wrapper).stream().map(s -> {
             Map<String, Object> m = new HashMap<>();
             m.put("storeId", s.getId());

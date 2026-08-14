@@ -56,6 +56,9 @@ public class UserService {
     private final RechargeOrderMapper rechargeOrderMapper;
     private final OrderService orderService;
 
+    @org.springframework.beans.factory.annotation.Value("${qipaishi.wechat.mock:true}")
+    private boolean wechatMock;
+
     public Member getCurrentUser() {
         Member member = memberMapper.selectById(UserContext.userId());
         if (member != null) {
@@ -144,6 +147,9 @@ public class UserService {
         order.setPrice(vo.getPrice());
         order.setStatus(0);
         rechargeOrderMapper.insert(order);
+        if (wechatMock) {
+            creditRecharge(order);
+        }
         PayResultDTO result = new PayResultDTO();
         result.setOrderNo(order.getOrderNo());
         result.setPayPrice(MoneyUtil.fenToYuan(vo.getPrice()));

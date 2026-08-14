@@ -74,6 +74,9 @@ public class OrderService {
     private final DiscountRuleMapper discountRuleMapper;
     private final HardwareService hardwareService;
 
+    @org.springframework.beans.factory.annotation.Value("${qipaishi.wechat.mock:true}")
+    private boolean wechatMock;
+
     @Transactional
     public PayResultDTO preOrder(PreOrderVO vo) {
         Long userId = UserContext.userId();
@@ -160,11 +163,38 @@ public class OrderService {
         if (order == null) {
             throw new BizException("请先提交订单");
         }
+        if (wechatMock) {
+            mockAutoPay(vo, order);
+        }
         PayResultDTO result = new PayResultDTO();
         result.setOrderNo(order.getOrderNo());
         result.setPayPrice(MoneyUtil.fenToYuan(order.getPayPrice()));
         fillMockPayParams(result, order.getOrderNo());
         return result;
+    }
+
+    private void mockAutoPay(PreOrderVO vo, RoomOrder preOrder) {
+        if (vo.getOrderId() != null) {
+            RoomOrder parent = roomOrderMapper.selectById(vo.getOrderId());
+            if (parent != null && parent.getUserId().equals(preOrder.getUserId())) {
+                parent.setEndTime(preOrder.getEndTime());
+                roomOrderMapper.updateById(parent);
+            }
+            if (preOrder.getCouponId() != null) {
+                consumeCoupon(preOrder.getUserId(), preOrder.getCouponId());
+            }
+            preOrder.setStatus(Constants.OrderStatus.FINISHED);
+            preOrder.setPaid(true);
+            roomOrderMapper.updateById(preOrder);
+            return;
+        }
+        if (preOrder.getPayType() != null
+                && (preOrder.getPayType() == Constants.PayType.WX || preOrder.getPayType() == Constants.PayType.PKG)) {
+            activate(preOrder);
+        } else {
+            preOrder.setPaid(true);
+            roomOrderMapper.updateById(preOrder);
+        }
     }
 
     @Transactional
@@ -467,10 +497,14 @@ public class OrderService {
                 }
             }
             case Constants.PayType.BALANCE -> {
+                long need = order.getPayPrice() == null ? 0 : order.getPayPrice();
                 if (Boolean.TRUE.equals(order.getPaid())) {
-                    return;
+                    long deposit = order.getDeposit() == null ? 0 : order.getDeposit();
+                    need = Math.max(0, need - deposit);
                 }
-                deductBalance(order.getUserId(), order.getStoreId(), order.getPayPrice(), "房间消费");
+                if (need > 0) {
+                    deductBalance(order.getUserId(), order.getStoreId(), need, "房间消费");
+                }
                 order.setPaid(true);
                 roomOrderMapper.updateById(order);
             }
